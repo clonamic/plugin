@@ -1,0 +1,17 @@
+{
+  "name": "clonamic-korean",
+  "version": "3.4.0",
+  "description": "Write and revise natural Korean documents (resumes, portfolios, reports, posts, docs) with one explicit /clonamic-korean command that keeps facts, numbers, quotes, and the author's voice fixed.",
+  "license": "MIT",
+  "author": {
+    "name": "Clonamic"
+  },
+  "keywords": [
+    "korean",
+    "writing",
+    "revision",
+    "prose",
+    "documents"
+  ],
+  "repository": "https://github.com/clonamic/plugin"
+}

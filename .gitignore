@@ -42,6 +42,9 @@ test/
 # private process notes and documents
 Docs/
 
+# comparative QA harness: contestant clones, runs, corpus samples (never shipped)
+qa/
+
 # kept local
 FDE-Mode/
 clonamic-admin/
