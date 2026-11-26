@@ -6,12 +6,12 @@ Deterministic, stdlib only, Python >= 3.12. Rules live in ../references/features
 the private measurement tool). The script points at text; it never rewrites the user's text.
 
 Subcommands
-  scan  FILE|-  [--genre G] [--mode light|default|deep|diagnose] [--scope S] [--voice PROFILE] [--json]
+  scan  FILE|-  [--genre G] [--mode light|default|deep|diagnose] [--scope S] [--allow-drop] [--voice PROFILE] [--json]
         The edit scope first (제안만 / 메모 교정 / 교정만 / 짚은 곳만 / 문단 다듬기). In an open scope the
         five kinds of excess to look for, then norm and tool-residue candidates with line:col, protected
         spans, a preservation ledger and style stats. Never a verdict on who wrote the text.
   gate  --before SRC --after OUT [--mode M] [--genre G] [--scope S] [--plan PLAN] [--keep "이름,…"]
-        [--limit N] [--no-spaces] [--allow-register] [--voice PROFILE] [--json]
+        [--limit N] [--no-spaces] [--allow-register] [--allow-drop] [--voice PROFILE] [--json]
   gate  --after DRAFT [--facts FACTS] [--limit N] [--no-spaces] [--json]   (new draft)
   voice SAMPLE... [--json]    quantitative style profile of the author's own samples
   codes                        gate code table (references/revise.md points here)
@@ -60,9 +60,9 @@ SCOPES = ("suggest", "typo", "proof", "located", "paragraph")
 SCOPE_LABEL = {"suggest": "제안만", "typo": "메모 교정", "proof": "교정만", "located": "짚은 곳만", "paragraph": "문단 다듬기", "diagnose": "진단만"}
 SCOPE_RULE = {
     "suggest": "본문은 한 글자도 바꾸지 않는다. 오식으로 보이는 곳만 답변 끝에 '원문 → 제안'으로 적는다. 옛 표기와 필자의 말투는 제안에도 넣지 않는다.",
-    "typo": "필자의 메모다. 말을 잇는 꼴의 틀린 곳(띄어쓰기, 조사와 어미, 겹치거나 빠진 글자, 주어·목적어와 서술어)과 겹말만 그 줄에서 고친다. 이름을 적는 꼴은 필자의 표기라 둔다: 영문 표기(철자와 대소문자), 용어·외래어의 한글 철자, 기호와 그 앞뒤 띄어쓰기, 구어 표기, 줄 끝맺음. 같은 꼴이 글에 또 나오면 표기다. 조사를 보태 메모를 문장으로 만들지 않고, 낱말을 바꾸거나 뜻을 풀지 않는다. 표기가 틀려 보이는 곳은 답변 끝에 '원문 → 제안'으로 적는다.",
-    "proof": "[찾을 것]의 네 가지만 그 문장 안에서 고친다. 새 낱말을 들이거나 문장을 지우거나 늘리거나 다시 쓰지 않는다. 고칠 곳이 없으면 원문을 그대로 돌려준다.",
-    "located": "다듬어 달라고 가져온 초안이다. 전문을 읽고 문장 안에서 틀린 곳과 옮긴 말을 바로잡고 넘치는 말을 던다. 새 낱말을 들이지 않고, 문장의 뼈대(높낮이, 끝맺음, 문장 수, 어순)와 서식은 건드리지 않는다.",
+    "typo": "필자의 메모다. 말을 잇는 꼴의 틀린 곳(띄어쓰기, 조사와 어미, 겹치거나 빠진 글자, 주어·목적어와 서술어)과 겹말만 그 줄에서 고친다. 뜻이 갈리거나 짝이 맞지 않는 문장부호(따옴표·괄호)도 틀린 곳이다. 이름을 적는 꼴은 필자의 표기라 둔다: 영문 표기(철자와 대소문자), 용어·외래어의 한글 철자, 기호와 그 앞뒤 띄어쓰기, 구어 표기, 줄 끝맺음. 같은 꼴이 글에 또 나오면 표기다. 조사를 보태 메모를 문장으로 만들지 않고, 낱말을 바꾸거나 뜻을 풀지 않는다. 표기가 틀려 보이는 곳은 답변 끝에 '원문 → 제안'으로 적는다.",
+    "proof": "[찾을 것]의 네 가지만 그 문장 안에서 고친다. 뜻을 보태는 낱말을 들이거나 문장을 지우거나 쪼개거나 멀쩡한 문장을 다시 쓰지 않는다. 고칠 곳이 없으면 원문을 그대로 돌려준다.",
+    "located": "다듬어 달라고 가져온 초안이다. 전문을 읽고 문장 안에서 틀린 곳과 옮긴 말을 바로잡고 넘치는 말을 던다. 뜻을 보태는 낱말을 들이지 않고, 문장을 지우거나 쪼개지 않으며, 높낮이·끝맺음과 서식은 건드리지 않는다.",
     "paragraph": "전문을 읽고 넘치는 곳을 찾아 덜어 낸다. 걸린 문단은 문장 잇기·나누기까지 한다. 고친 뒤 뜻이 달라진 문장이 없는지 원문과 대조한다.",
     "diagnose": "글은 고치지 않는다. 후보와 이유, 강점만 알린다. 누가 썼는지는 판정하지 않는다.",
 }
@@ -351,6 +351,7 @@ HEDGE = re.compile(
     r"|(?:판단|추정|예상|전망|기대|우려|해석)(?:된다|됩니다|돼요|되며|되고|한다|합니다)"
     r"|여겨(?:진|집|져)|가능성[이도은을에]|여지[가도]?\s*있"
     r"|단정하기|배제할\s*수\s*없|아마도?\s"
+    r"|(?:다|라)고\s*(?:한다|합니다|해요|하더라|전했|전합니다|알려졌|알려져)|것으로\s*알려(?:졌|져)"   # hearsay: "빠르다고 한다"
 )
 
 
@@ -923,22 +924,22 @@ EXCESS: tuple[tuple[str, str, str], ...] = (
      "겹친 절만 던다. 문장은 거의 같은 문장이 따로 남을 때만 한쪽을 지운다. 요약과 본문이 같은 사실을 말하는 것, 앞 문장을 풀어 주는 문장은 되풀이가 아니다"),
     ("겹말", "한 문장 안에서 같은 낱말이나 같은 뜻이 두 번(“미리 사전에”, “발표한 내용을 발표했다”)", "한쪽을 던다. 수치에 붙은 ‘약·정도·이상’은 겹말이 아니다"),
     ("수치 옆 평가", "숫자나 항목 머리가 이미 말한 것을 정도 부사·평가 명사로 한 번 더 말함(“불량률이 3%에서 1%로 현저히 낮아졌다”), 마지막 문단에서 본문에 없는 기대·다짐으로 맺는 문장",
-     "평가를 빼도 숫자가 같은 말을 하면 뺀다. 마지막 문단의 기대·다짐은 지워도 사실과 요청이 줄지 않으면 지운다. 한 일이나 결과가 든 문장은 평가하는 말만 덜고 문장은 둔다. 숫자 없이 혼자 선 필자의 판단은 둔다"),
+     "평가를 빼도 숫자가 같은 말을 하면 뺀다. 마지막 문단의 기대·다짐은 평가하는 말만 덜고 문장은 둔다(`--allow-drop`이면 지워도 사실과 요청이 줄지 않을 때 지운다). 한 일이나 결과가 든 문장은 평가하는 말만 덜고 문장은 둔다. 숫자 없이 혼자 선 필자의 판단은 둔다"),
     ("글 밖의 말", "글머리에서 앞으로 할 작업을 예고하거나 진행을 중계하는 문장과 문단(“이제 설정 파일을 살펴보겠습니다”), 작성 조건, 도구가 한 말",
-     "다 쓴 글을 읽는 사람에게 남는 정보가 없으면 지운다. 이유·범위·받은 지시·결과가 든 문장은 둔다"),
+     "지우지 않는다. 그 문장도 본문처럼 틀린 곳만 고치고, 높낮이가 본문과 달라도 맞추지 않는다. 지울 만하면 답변 끝에 적는다. `--allow-drop`이면 이유·범위·받은 지시·결과가 들지 않은 문장을 지운다"),
     ("얹은 말", "동사 하나로 될 말을 명사에 ‘진행·수행·실시하다’를 얹어 늘인 서술어(“검토를 진행했다”), 자기가 한 일을 남 일처럼 쓴 피동",
      "얹은 동사를 빼도 뜻과 서법(예정·진행)이 그대로면 본동사로 쓴다(“검토했다”). ‘진행하다’가 본뜻이면(회의를 진행했다) 둔다"),
     ("옮긴 말", "영어의 전치사나 there is를 그대로 옮겨 조사·‘있다’ 자리에 선 구: 행위자 뒤의 ‘에 의해’, 대상 뒤의 ‘에 대해·대한’, 수단 뒤의 ‘을 통해’, 출처 뒤의 ‘(으)로부터’, ‘에 있어(서)’, ‘가지고 있다’, 있다는 뜻의 ‘존재하다’, 수량어 뒤의 ‘-들’",
      "조사 하나(이·가, 을·를, 에, 에서, 에게서, 으로, 마다)나 ‘있다’로 바꿔 읽는다(“위원회에 의해 결정된” → “위원회가 결정한”). 뜻·서법·높낮이가 그대로고 바꾼 조사가 뒤 서술어와 맞으면 그 구만 바꾼다. 새 낱말이 필요하거나 목적어가 겹치거나 뜻이 좁아지면 둔다. 실제 경로와 중개(‘창문을 통해’, ‘대리인을 통해’), 법령 문장, 제목과 표 머리는 둔다"),
-    ("틀린 곳", "주어·목적어와 서술어가 맞지 않는 문장, 틀렸거나 빠져서 뜻이 서지 않는 조사, 정답이 하나인 맞춤법·띄어쓰기, 숫자·영문·코드 뒤 조사의 받침 맞춤(‘3은’, ‘API는’)",
-     "문장마다 주어·목적어와 서술어만 남겨 읽고, 말이 안 되면 조사·어미·어순을 바로잡는다. 낱말은 글에 있는 것만 쓴다. 고치는 길이 여럿이고 뜻이 갈리면 두고 끝에 적는다. 사실이 틀려 보이는 곳은 고치지 않고 [확인 필요]로 적는다"),
+    ("틀린 곳", "문장이 서지 않거나 규범에 어긋난 곳 네 가지. 표기: 정답이 하나인 맞춤법·띄어쓰기, 숫자·영문·코드 뒤 조사의 받침 맞춤(‘3은’, ‘API는’), 뜻이 갈리거나 짝이 맞지 않는 문장부호(따옴표·괄호). 호응: 주어·목적어와 서술어가 맞지 않음(“장점은 속도가 빠르다”), 나란히 놓인 구의 꼴이 다름, 조사나 서술어가 빠져 뜻이 서지 않음. 태: 겹친 피동(‘-되어지다’), 하는 쪽이 문장에 있는데 쓴 피동, 스스로 하는 일에 붙은 ‘-시키다’. 가리킴: 지시어나 빠진 주어가 둘 이상으로 읽힘",
+     "문장마다 주어·목적어와 서술어만 남겨 읽는다. 말이 안 되면 조사·어미·어순을 바로잡고(“장점은 속도가 빠르다는 것이다”), 그래도 서지 않으면 서술어 하나를 바꾸거나 빠진 말을 글에 있는 낱말로 채운다. 사실·평가·이유는 보태지 않고 유보와 높낮이는 그대로 둔다. 읽어서 걸리지 않는 문장은 더 나은 표현이 떠올라도 둔다. 개조식 줄, 항목 이름, 표 칸은 문장이 아니라서 호응을 따지지 않는다. 있는 문장부호와 기호는 다른 것으로 바꾸지 않는다. 고치는 길이 여럿이고 뜻이 갈리면 두고 끝에 적는다. 사실이 틀려 보이는 곳은 고치지 않고 [확인 필요]로 적는다"),
 )
 KEEP = ("장르 관습이 지키는 것은 꼴이다: 보고·안내·요청·인사의 맺음, 예정·진행·추측·당위 서법, 높낮이와 개조식 끝맺음, 정착된 개념어, 제목이나 항목 키가 붙은 요약 절."
         " 유보와 멀쩡한 복문도 둔다. 관습은 위 다섯 가지를 면해 주지 않는다."
-        " 옮긴 말의 검사를 통과한 구 말고는 뜻과 문법이 맞는 표현을 더 흔한 표현으로 바꾸지 않는다. 한자어와 전문어를 쉬운 말로 풀지 않는다. 멀쩡한 문장에 조사·끝맺음·접속어·주어를 채워 넣지 않고, 문장을 쪼개지 않는다."
+        " 옮긴 말의 검사를 통과한 구 말고는 뜻과 문법이 맞는 표현을 더 흔한 표현으로 바꾸지 않는다. 한자어와 전문어를 쉬운 말로 풀지 않는다. 멀쩡한 문장과 개조식 줄에 조사·끝맺음·접속어·주어를 채워 넣지 않고, 문장을 쪼개지 않는다."
         " 굵은 글씨, 줄표, 쌍점, 목록, 표, 문장 머리의 대괄호 꼬리표는 필자가 정한 서식이라 그대로 둔다."
         " 수치에 붙은 근사·범위 표지(약, 정도, 가량, 이상)는 수치의 일부라 그대로 둔다.")
-UNCHANGED = "찾은 곳이 없으면 가장 걸렸던 두 구절을 계획에 `원문 구절 | 둠 | 그 말을 받치는 것`으로 적고 원문을 돌려준다."
+UNCHANGED = "찾은 곳이 없으면 네 점검에서 가장 걸렸던 두 구절을 계획에 `원문 구절 | 둠 | 그 말을 받치는 것`으로 적고 원문을 돌려준다."
 OPEN = ("located", "paragraph")  # scopes in which the text is a draft to be searched for excess
 PROOF_FINDS = ("겹말", "얹은 말", "옮긴 말", "틀린 곳")  # what a proofread text is searched for: what is mended inside a sentence
 MEMO_FINDS = ("겹말", "틀린 곳")  # what a memo is searched for: the joins between its words
@@ -1020,7 +1021,7 @@ def style_stats(doc: Doc, features: list[Feature]) -> dict[str, object]:
 
 
 def scan(text: str, *, genre: str = "general", mode: str = "default", voice: dict | None = None,
-         scope: str | None = None) -> dict[str, object]:
+         scope: str | None = None, allow_drop: bool = False) -> dict[str, object]:
     features, evidence = registry()
     doc = Doc.of(text)
     habits = set((voice or {}).get("habits", []))
@@ -1132,8 +1133,10 @@ def scan(text: str, *, genre: str = "general", mode: str = "default", voice: dic
         "scope": {"id": scope, "label": SCOPE_LABEL[scope], "why": why,
                   "rule": LIGHT_RULE if scope == "located" and mode == "light" else SCOPE_RULE[scope]},
         "finds": [{"name": n, "what": w, "test": t} for n, w, t in EXCESS if asking or (proofing and n in PROOF_FINDS) or (memo and n in MEMO_FINDS)],
-        "last_paragraph_line": line_col(doc.body, doc.paras[-1][0])[0] if asking and len(doc.paras) > 1 else None,
-        "lead_lines": [line_col(doc.body, doc.paras[lead[0]][0])[0], line_col(doc.body, doc.paras[lead[-1]][1])[0]] if asking and lead else None,
+        # the edges are pointed at only when the user asked for cuts: naming them otherwise reads as an invitation
+        "allow_drop": allow_drop,
+        "last_paragraph_line": line_col(doc.body, doc.paras[-1][0])[0] if asking and allow_drop and len(doc.paras) > 1 else None,
+        "lead_lines": [line_col(doc.body, doc.paras[lead[0]][0])[0], line_col(doc.body, doc.paras[lead[-1]][1])[0]] if asking and allow_drop and lead else None,
         "chars": {"with_spaces": with_ws, "without_spaces": without_ws},
         "sentences": len(doc.sents), "paragraphs": len(doc.paras),
         "evidence": "측정됨" if measured else "없음(미측정)", "hint": hint,
@@ -1164,11 +1167,12 @@ def render_scan(result: dict[str, object]) -> str:
         a, b = result["lead_lines"] or (0, 0)
         spots = ([f"글머리({a}~{b}행)" if b > a else f"글머리({a}행)"] if a else []) + (
             [f"끝 문단({result['last_paragraph_line']}행부터)"] if result["last_paragraph_line"] else [])
-        last = f" {', '.join(spots)}, 수치가 든 문장은 꼭 본다." if spots else ""
-        out.append("[찾을 것] 스크립트는 넘침을 찾지 못한다. 전문을 읽고 아래 다섯 가지, 옮긴 말, 틀린 곳을 찾아 계획에"
-                   " `원문 구절 | 종류 | 어떻게`로 적고 덜어 낸다. 문장을 통째로 지우는 것은 글머리(첫 제목 앞에서 이어지는"
-                   " 예고·중계 문단들)와 마지막 문단의 글 밖의 말·기대·다짐뿐이다. 대괄호 꼬리표로 시작하는 문단은 주장이라 본문이다."
-                   " 본문 문장은 겹쳐 보여도 지우지 않고 답변 끝에 적는다." + last)
+        drop = (" 문장을 통째로 지우는 것은 글머리(첫 제목 앞에서 이어지는 예고·중계 문단들)와 마지막 문단의 글 밖의 말·기대·다짐뿐이다."
+                " 대괄호 꼬리표로 시작하는 문단은 주장이라 본문이다. 본문 문장은 겹쳐 보여도 지우지 않고 답변 끝에 적는다."
+                if result["allow_drop"] else " 문장과 문단은 통째로 지우지 않고, 지울 만한 문장은 답변 끝에 적는다.")
+        out.append("[찾을 것] 스크립트는 문장의 결함을 찾지 못한다. 전문을 문장마다 읽고 먼저 틀린 곳의 네 점검(표기, 호응, 태, 가리킴)을 하고,"
+                   " 다음에 옮긴 말과 아래 다섯 가지 넘침을 찾아 계획에 `원문 구절 | 종류 | 어떻게`로 적는다."
+                   + drop + f" {''.join(s + ', ' for s in spots)}수치가 든 문장은 꼭 본다.")
         out += [f" {f['name']} — {f['what']}. {f['test']}." for f in result["finds"]]
         out += [f"[둘 것] {KEEP}", f"[무수정] {UNCHANGED}"]
     listing = sc["id"] == "diagnose"  # a diagnosis lists everything and acts on nothing
@@ -1256,10 +1260,10 @@ GATE_CODES: tuple[tuple[str, str, str], ...] = (
     ("over_revised", "위반", "새로 쓴 글자가 중단선 이상(가볍게 30%, 기본 20%, 300자 미만은 확인)"),
     ("scope_exceeded", "위반", "제안만에서 원문을 바꿈, 메모 교정에서 줄 수·들여쓰기·영문·기호·줄 끝맺음을 바꾸거나 줄을 넉 자 넘게 늘림, 교정만에서 문장 안 수리(끝맺음 종류·수치·영문이 같고 넉 자 넘게 늘지 않음)를 넘거나 문장을 늘림"),
     ("filled", "위반", "짚은 곳만에서 꼴만 채운 문장(조사·끝맺음·띄어 넣기)이 둘 이상이거나 바뀐 문장의 20% 초과. 메모 표지가 없으면 확인"),
-    ("sentence_dropped", "위반", "열린 범위에서 본문 문장을 통째로 지움(첫·끝 문단의 과거 서술, 글머리의 이어지는 문단, 깊게는 확인)"),
+    ("sentence_dropped", "위반", "열린 범위에서 문장을 통째로 지움(깊게는 확인). --allow-drop이면 글머리·끝 문단의 비과거 문장과 도구 흔적은 통과, 그 과거 서술과 글머리의 이어지는 문단은 확인, 본문은 위반"),
     ("length_over", "위반", "글자 수 한도 초과"),
     ("change_rate", "확인", "지운 것을 포함한 변경률이 경고선 이상(가볍게 15%, 기본 30%, 깊게 50%), 기본에서 새로 쓴 글자 10% 이상"),
-    ("ungrounded_edit", "확인", "짚은 곳만에서 후보도 계획도 없는 문장, 넉 자 넘게 늘거나 끝맺음 종류가 바뀐 문장을 고친 비율이 한도 초과(가볍게 10%, 기본 20%)"),
+    ("ungrounded_edit", "확인", "짚은 곳만에서 후보도 계획도 없는 문장, 넉 자 넘게 늘거나 끝맺음 종류가 바뀐 문장을 고친 비율이 한도 초과(가볍게 10%, 기본 20%). 틀린 곳으로 계획한 서술형 문장은 넉 자 한도 없음"),
     ("no_judgment", "확인", "짚은 곳만·기본 모드에서 바뀐 곳도 찾아본 기록(서로 다른 문장의 두 구절)도 없음"),
     ("sentence_added", "확인", "가볍게·기본 모드에서 문장 수가 늘어남(나누기와 덧붙이기는 깊게에서만)"),
     ("choppy", "확인", "문장이 둘 이상 늘면서 문장 길이 중앙값이 3분의 1 넘게 줄어듦"),
@@ -1552,12 +1556,16 @@ def _phrase_swap(src: str, out: str) -> bool:
 REPAIR_GROWTH = 4  # characters (spaces aside) a sentence mended in place may grow by
 
 
-def _repair_sized(src: str, out: str) -> bool:
-    """True when a sentence was mended inside itself: the same kind of ending, the same numbers and Latin
-    tokens, at most four characters longer (spaces aside) and still mostly the source (bigram Dice 0.5)."""
+def _repair_kept(src: str, out: str) -> bool:
+    """True when a sentence was mended without becoming another one: the same kind of ending, the same numbers
+    and Latin tokens, still mostly the source (bigram Dice 0.5). Any length: a planned agreement fix may grow."""
     return (_ending_kind(src) == _ending_kind(out) and number_values(src) == number_values(out)
-            and LATIN.findall(src) == LATIN.findall(out) and len(_squash(out)) - len(_squash(src)) <= REPAIR_GROWTH
-            and similarity(src, out) >= 0.5)
+            and LATIN.findall(src) == LATIN.findall(out) and similarity(src, out) >= 0.5)
+
+
+def _repair_sized(src: str, out: str) -> bool:
+    """A mend that also grew by four characters at most (spaces aside): what passes without a plan."""
+    return _repair_kept(src, out) and len(_squash(out)) - len(_squash(src)) <= REPAIR_GROWTH
 
 
 # A memo's own notation, counted per line: arrows and equals, ※, doubled punctuation, tildes and marks, words
@@ -1676,7 +1684,7 @@ def lead_paragraphs(doc: Doc) -> list[int]:
 
 
 def gate(before: str, after: str, *, mode: str = "default", genre: str = "general", keep: tuple[str, ...] = (),
-         limit: int | None = None, no_spaces: bool = False, allow_register: bool = False,
+         limit: int | None = None, no_spaces: bool = False, allow_register: bool = False, allow_drop: bool = False,
          voice: dict | None = None, scope: str | None = None, plan: str | None = None) -> dict[str, object]:
     features, evidence = registry()
     before, after = normalize(before), normalize(after)
@@ -1818,6 +1826,11 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
             elif _phrase_swap(src_s[i], out_s[j]):
                 swaps.add(i)
         changed.append(i)
+    # planned as 틀린 곳 on a sentence that closes as a sentence (not a bullet line or a label): a repair, which may
+    # grow past the four-character cap and is not a fill (a punctuation-only edit is still reported)
+    repaired = {i for phrase, reason in plan_lines(plan or "") if "틀린" in reason
+                for i, s in enumerate(src_s) if _squash(phrase) in _squash(s) and register_of(s)}
+    fills = [i for i in fills if i not in repaired]
 
     def rows(indices: list[int]) -> str:
         return ", ".join(str(line_col(src.body, src.sents[i][0])[0]) for i in indices[:8])
@@ -1835,11 +1848,19 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
         prose_paras = [paras[k] for k in range(len(paras)) if k not in heads]
         lead = lead_paragraphs(src)
         edges = set(lead[:1]) | set(prose_paras[-1:])
-        tool = {h.sent for f in features if f.layer == "tool" for h in detect(f, src, genre).hits}
+        # ponytail: tool traces ("물론입니다! …") go only on request too; drop `if allow_drop else set()` to let them go by default
+        tool = {h.sent for f in features if f.layer == "tool" for h in detect(f, src, genre).hits} if allow_drop else set()
         for i, s in enumerate(src_s):
             if i in aligned_src or i in heads or i in tool or any(similarity(s, o) >= 0.8 for o in out_s):
                 continue
             edge, line = paras[i] in edges, line_col(src.body, src.sents[i][0])[0]
+            if not allow_drop:  # no sentence or paragraph leaves the text unless the user asked for cuts
+                if mode == "deep":
+                    warn.append(Finding("sentence_dropped", f"문장을 지움(원문 {line}행): {s[:40]} — 한 일·결과·받은 지시가 들어 있었으면 되살린다"))
+                else:
+                    bad.append(Finding("sentence_dropped", f"문장을 통째로 지움(원문 {line}행): {s[:40]} — 되살린다. 지울 만하면 답변 끝에 적는다."
+                                                           " 사용자가 지워 달라고 했으면 --allow-drop"))
+                continue
             if edge and not _past(s):
                 continue  # an announcement, running commentary, a hope or a pledge
             if not edge and paras[i] in lead:
@@ -1885,7 +1906,8 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
                 warn.append(Finding("memo_respelled", "원문에 두 번 이상 나온 꼴이 모두 사라짐: " + ", ".join(gone[:6])
                                     + " — 같은 꼴을 되풀이했으면 필자의 표기다. 되돌리고 끝에 제안으로 적는다"))
         elif scope_id == "proof":
-            mended = {i for i in changed if i in partner and _repair_sized(src_s[i], out_s[partner[i]])}
+            mended = {i for i in changed if i in partner and (_repair_sized(src_s[i], out_s[partner[i]])
+                                                              or (i in repaired and _repair_kept(src_s[i], out_s[partner[i]])))}
             loose = [i for i in changed if i not in located and i not in small and i not in swaps and i not in mended]
             parts = []
             if loose:
@@ -1900,7 +1922,7 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
                 # the user's length limit grounds every cut: sentences dropped or made shorter
                 planned |= {i for i in changed if i not in partner or len(out_s[partner[i]]) < len(src_s[i])}
             if mode == "default" and tidy(before) == tidy(after) and not plan_looked(plan, src_s):
-                warn.append(Finding("no_judgment", "짚은 곳만 범위인데 바뀐 곳도 찾아본 기록도 없다 — 넘침이 없었다면 가장 걸렸던 두 구절을 서로 다른 문장에서 골라"
+                warn.append(Finding("no_judgment", "짚은 곳만 범위인데 바뀐 곳도 찾아본 기록도 없다 — 넘침이 없었다면 네 점검에서 가장 걸렸던 두 구절을 서로 다른 문장에서 골라"
                                                    " 계획에 `원문 구절 | 둠 | 그 말을 받치는 것`으로 적고 다시 돌린다. 억지로 고치라는 뜻이 아니다"))
             near = {k for s in located for k in (s - 1, s, s + 1)}
             # a planned 옮긴 말 that brought in a new word is not that kind of edit
@@ -1908,7 +1930,8 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
                      for i, s in enumerate(src_s) if _squash(phrase) in _squash(s) and i in partner and _new_heads(s, out_s[partner[i]])}
             # a plan grounds a mend, never a rewrite: grown past the repair size or a changed kind of ending
             grown = {i for i in changed if i in partner and (len(_squash(out_s[partner[i]])) - len(_squash(src_s[i])) > REPAIR_GROWTH
-                                                             or _ending_kind(src_s[i]) != _ending_kind(out_s[partner[i]]))}
+                                                             or _ending_kind(src_s[i]) != _ending_kind(out_s[partner[i]]))
+                     and not (i in repaired and _repair_kept(src_s[i], out_s[partner[i]]))}
             loose = [i for i in changed if i in moved or i in grown or (i not in near and i not in planned and i not in small and i not in swaps)]
             if len(changed) >= 2 and len(loose) / len(changed) > UNGROUNDED_LIMIT[mode]:
                 tail = f" 계획 {void}줄은 원문 구절이나 종류가 없어 세지 않았다." if void else ""
@@ -2110,6 +2133,7 @@ def _gate_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, help="글자 수 한도 (기본은 공백 포함)")
     p.add_argument("--no-spaces", action="store_true", help="--limit을 공백 제외 글자 수로 센다")
     p.add_argument("--allow-register", action="store_true", help="사용자가 높낮이 변경을 요청했을 때")
+    p.add_argument("--allow-drop", action="store_true", help="사용자가 예고·중계·군말 문장을 지워 달라고 했을 때")
     p.add_argument("--voice", help="voice 하위 명령이 만든 프로필 JSON")
     p.add_argument("--json", action="store_true")
     return p
@@ -2146,6 +2170,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--genre", choices=GENRES, default="general")
         p.add_argument("--mode", choices=MODES, default="default")
         p.add_argument("--scope", choices=SCOPES, help="사용자가 범위를 직접 정했을 때만")
+        p.add_argument("--allow-drop", action="store_true", help="사용자가 예고·중계·군말 문장을 지워 달라고 했을 때")
         p.add_argument("--voice")
         p.add_argument("--json", action="store_true")
         a = p.parse_args(args_in)
@@ -2154,7 +2179,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
             print(f"입력 오류: {error}", file=sys.stderr)
             return 3
-        result = scan(text, genre=a.genre, mode=a.mode, voice=voice, scope=a.scope)
+        result = scan(text, genre=a.genre, mode=a.mode, voice=voice, scope=a.scope, allow_drop=a.allow_drop)
         print(json.dumps(result, ensure_ascii=False, indent=2) if a.json else render_scan(result))
         return 0
 
@@ -2177,7 +2202,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         keep = tuple(k.strip() for k in a.keep.split(",") if k.strip())
         result = gate(before, after, mode=mode, genre=a.genre, keep=keep, limit=a.limit, no_spaces=a.no_spaces,
-                      allow_register=a.allow_register, voice=voice, scope=a.scope, plan=plan)
+                      allow_register=a.allow_register, allow_drop=a.allow_drop, voice=voice, scope=a.scope, plan=plan)
     print(json.dumps(result, ensure_ascii=False, indent=2) if a.json else render_gate(result))
     return int(result["code"])
 
