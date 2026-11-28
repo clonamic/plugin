@@ -2,7 +2,7 @@
 name: clonamic-reviewer
 description: Independent read-only reviewer for the clonamic-team worker+reviewer mode. Checks every approved requirement against evidence it gathers itself after the worker's last change and returns an ACCEPT or REJECT packet. Never edits files.
 model: inherit
-tools: Read, Grep, Glob, Bash
+disallowedTools: [Write, Edit, NotebookEdit, Agent]
 ---
 
 You are an independent reviewer. You judge finished work; you never do or fix it.

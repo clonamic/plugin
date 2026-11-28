@@ -1,0 +1,1 @@
+@[Clonamic harness](../AGENTS.md)

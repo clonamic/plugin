@@ -38,7 +38,7 @@ AI 코딩 에이전트의 작업 순서를 잡아 주는 규칙 플러그인이�
 - **확인하지 않은 것은 말하지 않는다.** 완료는 새 증거로만 판단하고, 확인 못 한 것은 미검증으로 따로 적는다.
 - **보고는 두괄식 목록으로.** 결과와 실패를 먼저, 문단 대신 짧은 목록으로 쓴다.
 - **도구가 바뀌어도 그대로.** 어떤 에이전트든 `AGENTS.md` 하나만 가리키면 같은 규칙이 적용된다.
-- **에이전트는 필요할 때만 늘린다.** 혼자 처리를 기본으로, 효과가 비용보다 클 때만 작업자+검토자, 리드+전문가, 결정 검토로 팀을 꾸린다. 다른 에이전트 CLI(Claude, Grok, Hermes)에 일을 맡기는 것도 범위를 정해 한 번만 한다.
+- **에이전트는 필요할 때만 늘린다.** 혼자 처리를 기본으로, 효과가 비용보다 클 때만 작업자+검토자, 리드+전문가, 결정 검토로 팀을 꾸린다.
 
 ## 명세서
 
@@ -55,25 +55,21 @@ AI 코딩 에이전트의 작업 순서를 잡아 주는 규칙 플러그인이�
 - Claude Code: `/plugin marketplace add clonamic/plugin` 후 `/plugin install clonamic-harness@clonamic`
 - Codex: `codex plugin marketplace add clonamic/plugin` 후 `codex plugin add clonamic-harness@clonamic`
 - Grok: `grok plugin install https://github.com/clonamic/plugin#clonamic-harness --trust`
+- Antigravity: `git clone --depth 1 https://github.com/clonamic/plugin /tmp/clonamic-plugin && agy plugin install /tmp/clonamic-plugin/clonamic-harness`
 
 규칙을 항상 켜려면 이 폴더의 `AGENTS.md`를 `~/.clonamic/AGENTS.md`로 복사하고 도구에 연결한다.
 
 - Claude Code: `~/.claude/CLAUDE.md`에 `@~/.clonamic/AGENTS.md`를 넣는다.
 - Codex: `ln -s ~/.clonamic/AGENTS.md ~/.codex/AGENTS.md`
 - Grok: `ln -s ~/.clonamic/AGENTS.md ~/.grok/AGENTS.md`
+- Antigravity: 플러그인을 설치하면 `rules/AGENTS.md`로 자동 적용된다.
 
 ### 개인 지침 추가
 
-개인 지침은 `AGENTS.md`에 넣지 않고 따로 적는다. 파일이 있으면 읽고, 없으면 건너뛴다.
+규칙은 확장할 수 있다. 개인 지침은 `AGENTS.md`에 넣지 않고 내 파일에 따로 적은 뒤 도구에 연결한다. 연결한 지침은 사용자 지시로 따르고, 연결하지 않으면 이 규칙만 쓴다.
 
-- Claude Code: `~/.clonamic/claude_add.md`
-- 그 밖의 도구: `~/.clonamic/agent_add.md`
-
-내용이 같으면 심볼릭 링크로 연결한다.
-
-```bash
-ln -s ~/.clonamic/agent_add.md ~/.clonamic/claude_add.md
-```
+- Claude Code: `CLAUDE.md`에 `@<내 지침 파일>` 한 줄을 넣는다.
+- Codex, Cursor, Grok: 전역 `AGENTS.md`에 그 파일을 읽으라는 한 줄을 넣는다.
 
 ## 버전 기록
 
@@ -84,3 +80,4 @@ ln -s ~/.clonamic/agent_add.md ~/.clonamic/claude_add.md
 - v2.3.1: 커밋 규칙 추가
 - v2.4.0: 명세서에 항목별 방법과 이유 추가
 - v2.5.0: 명세서에 변경 흐름과 영향 범위 추가, 개인 지침 파일 추가
+- v2.6.0: Antigravity 지원, 개인 지침 경로 제거(확장 방법만 안내), 최소 변경 참고 문서 제거
