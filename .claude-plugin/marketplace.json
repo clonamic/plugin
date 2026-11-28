@@ -32,38 +32,26 @@
     {
       "name": "clonamic-design",
       "source": "./clonamic-design",
-      "version": "2.0.0",
-      "description": "UI design direction, UI review, real-browser QA, visual art, and hand-drawn diagrams that run on the host's own tools."
+      "version": "3.0.0",
+      "description": "UI design direction, UI review, real-browser QA, and hand-drawn diagrams that run on the host's own tools."
     },
     {
       "name": "clonamic-documents",
       "source": "./clonamic-documents",
-      "version": "2.0.0",
-      "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator, and editable PPTX decks with render-based QA."
-    },
-    {
-      "name": "clonamic-executor",
-      "source": "./clonamic-executor",
-      "version": "2.0.0",
-      "description": "One bounded, read-only request through an installed agent CLI (Claude, Grok, or Hermes)."
+      "version": "3.0.0",
+      "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator."
     },
     {
       "name": "clonamic-harness",
       "source": "./clonamic-harness",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "description": "Stage-by-stage working discipline for AI coding agents: read the request exactly, gate persistent changes behind at most two Korean approvals (작업명세서 only while intent is unsynced, then 개발명세서), add agents such as an independent reviewer only when they pay off, and finish with fresh-evidence verification and an outcome-first 보고서."
     },
     {
       "name": "clonamic-korean",
       "source": "./clonamic-korean",
-      "version": "2.2.0",
+      "version": "3.8.0",
       "description": "Write and revise natural Korean documents (resumes, portfolios, reports, posts, docs) with one explicit /clonamic-korean command that keeps facts, numbers, quotes, and the author's voice fixed."
-    },
-    {
-      "name": "clonamic-memory",
-      "source": "./clonamic-memory",
-      "version": "1.1.0",
-      "description": "Explicit local store, recall, forget, link, and bounded graph operations."
     },
     {
       "name": "clonamic-task-log",
