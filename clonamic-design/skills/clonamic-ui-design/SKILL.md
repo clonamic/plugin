@@ -1,6 +1,6 @@
 ---
 name: clonamic-ui-design
-description: Create or redesign a web or app UI with a deliberate direction — subject-grounded aesthetic, typography, color tokens and themes, layout, Apple-like direct-manipulation motion, design-system choice, optional 3D or advanced motion, and faithful build from a Figma frame or screenshot. Use for new screens, landing pages, redesigns, theming, and reference-matching. Not for auditing an existing UI (clonamic-ui-review) or static posters and art (clonamic-visual-art).
+description: Create or redesign a web or app UI with a deliberate direction — subject-grounded aesthetic, typography, color tokens and themes, layout, Apple-like direct-manipulation motion, design-system choice, optional 3D or advanced motion, and faithful build from a Figma frame or screenshot. Use for new screens, landing pages, redesigns, theming, and reference-matching. Not for auditing an existing UI (clonamic-ui-review).
 ---
 
 # Clonamic UI Design

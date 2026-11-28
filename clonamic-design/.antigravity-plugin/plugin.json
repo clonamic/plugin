@@ -1,0 +1,16 @@
+{
+  "name": "clonamic-design",
+  "version": "3.0.0",
+  "description": "UI design direction, UI review, real-browser QA, and hand-drawn diagrams that run on the host's own tools.",
+  "license": "MIT",
+  "author": {
+    "name": "Clonamic"
+  },
+  "keywords": [
+    "design",
+    "ui",
+    "accessibility",
+    "visual-qa"
+  ],
+  "repository": "https://github.com/clonamic/plugin"
+}
