@@ -1,0 +1,15 @@
+{
+  "name": "clonamic-documents",
+  "version": "3.0.0",
+  "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator.",
+  "license": "MIT",
+  "author": {
+    "name": "Clonamic"
+  },
+  "keywords": [
+    "documents",
+    "hwpx",
+    "hancom"
+  ],
+  "repository": "https://github.com/clonamic/plugin"
+}

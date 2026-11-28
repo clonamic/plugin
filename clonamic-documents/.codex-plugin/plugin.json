@@ -1,7 +1,7 @@
 {
   "name": "clonamic-documents",
-  "version": "2.0.0",
-  "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator, and editable PPTX decks with render-based QA.",
+  "version": "3.0.0",
+  "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator.",
   "author": {
     "name": "Clonamic"
   },
@@ -10,23 +10,20 @@
   "keywords": [
     "documents",
     "hwpx",
-    "hancom",
-    "pptx",
-    "presentation",
-    "slides"
+    "hancom"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Clonamic Documents",
-    "shortDescription": "Korean HWPX editing and editable PPTX decks with QA.",
-    "longDescription": "Create and edit HWPX documents with a structure validator, and build editable 16:9 PPTX decks using the host's own tools with render-based visual QA and a static layout checker.",
+    "shortDescription": "Korean HWPX editing with a structure validator.",
+    "longDescription": "Create, read, and edit HWPX documents (text, tables, images, templates) with a structure validator, and convert legacy HWP, using the host's own tools.",
     "developerName": "Clonamic",
     "category": "Documents",
     "capabilities": [
       "Interactive"
     ],
     "defaultPrompt": [
-      "Use Clonamic PPTX to build an 8-slide decision deck."
+      "Use Clonamic HWPX to fill in this HWPX form."
     ]
   }
 }

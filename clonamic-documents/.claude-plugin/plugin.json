@@ -1,7 +1,7 @@
 {
   "name": "clonamic-documents",
-  "version": "2.0.0",
-  "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator, and editable PPTX decks with render-based QA.",
+  "version": "3.0.0",
+  "description": "Office documents built with the host's own tools: Korean HWPX editing with a structure validator.",
   "author": {
     "name": "Clonamic"
   },
@@ -10,9 +10,6 @@
   "keywords": [
     "documents",
     "hwpx",
-    "hancom",
-    "pptx",
-    "presentation",
-    "slides"
+    "hancom"
   ]
 }
