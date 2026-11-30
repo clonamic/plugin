@@ -8,7 +8,8 @@ the private measurement tool). The script points at text; it never rewrites the 
 Subcommands
   scan  FILE|-  [--genre G] [--mode light|default|deep|diagnose] [--scope S] [--allow-drop] [--voice PROFILE] [--json]
         The edit scope first (제안만 / 메모 교정 / 교정만 / 짚은 곳만 / 문단 다듬기). In an open scope the
-        five kinds of excess to look for, then norm and tool-residue candidates with line:col, protected
+        five kinds of excess to look for; outside the locked scopes the sentences to look at again
+        ([다시 볼 문장]); then norm and tool-residue candidates with line:col, protected
         spans, a preservation ledger and style stats. Never a verdict on who wrote the text.
   gate  --before SRC --after OUT [--mode M] [--genre G] [--scope S] [--plan PLAN] [--keep "이름,…"]
         [--limit N] [--no-spaces] [--allow-register] [--allow-drop] [--voice PROFILE] [--json]
@@ -947,13 +948,13 @@ EXCESS: tuple[tuple[str, str, str], ...] = (
     ("옮긴 말", "영어의 전치사나 there is를 그대로 옮겨 조사·‘있다’ 자리에 선 구: 행위자 뒤의 ‘에 의해’, 대상 뒤의 ‘에 대해·대한’, 수단 뒤의 ‘을 통해’, 출처 뒤의 ‘(으)로부터’, ‘에 있어(서)’, ‘가지고 있다’, 있다는 뜻의 ‘존재하다’, 수량어 뒤의 ‘-들’",
      "조사 하나(이·가, 을·를, 에, 에서, 에게서, 으로, 마다)나 ‘있다’로 바꿔 읽는다(“위원회에 의해 결정된” → “위원회가 결정한”). 뜻·서법·높낮이가 그대로고 바꾼 조사가 뒤 서술어와 맞으면 그 구만 바꾼다. 새 낱말이 필요하거나 목적어가 겹치거나 뜻이 좁아지면 둔다. 실제 경로와 중개(‘창문을 통해’, ‘대리인을 통해’), 법령 문장, 제목과 표 머리는 둔다"),
     ("틀린 곳", "문장이 서지 않거나 규범에 어긋난 곳 네 가지. 표기: 정답이 하나인 맞춤법·띄어쓰기, 숫자·영문·코드 뒤 조사의 받침 맞춤(‘3은’, ‘API는’), 뜻이 갈리거나 짝이 맞지 않는 문장부호(따옴표·괄호). 호응: 주어·목적어와 서술어가 맞지 않음(“장점은 속도가 빠르다”), 나란히 놓인 구의 꼴이 다름, 조사나 서술어가 빠져 뜻이 서지 않음. 태: 겹친 피동(‘-되어지다’), 하는 쪽이 문장에 있는데 쓴 피동, 스스로 하는 일에 붙은 ‘-시키다’. 가리킴: 지시어나 빠진 주어가 둘 이상으로 읽힘",
-     "문장마다 주어·목적어와 서술어만 남겨 읽는다. 말이 안 되면 조사·어미·어순을 바로잡고(“장점은 속도가 빠르다는 것이다”), 그래도 서지 않으면 서술어 하나를 바꾸거나 빠진 말을 글에 있는 낱말로 채운다. 사실·평가·이유는 보태지 않고 유보와 높낮이는 그대로 둔다. 읽어서 걸리지 않는 문장은 더 나은 표현이 떠올라도 둔다. 개조식 줄, 항목 이름, 표 칸은 문장이 아니라서 호응을 따지지 않는다. 있는 문장부호와 기호는 다른 것으로 바꾸지 않는다. 고치는 길이 여럿이고 뜻이 갈리면 두고 끝에 적는다. 사실이 틀려 보이는 곳은 고치지 않고 [확인 필요]로 적는다"),
+     "문장마다 주어·목적어와 서술어만 남겨 읽는다. 말이 안 되면 조사·어미·어순을 바로잡고(“장점은 속도가 빠르다는 것이다”), 그래도 서지 않으면 서술어 하나를 바꾸거나 빠진 말을 글에 있는 낱말로 채운다. 사실·평가·이유는 보태지 않고 유보와 높낮이는 그대로 둔다. `[다시 볼 문장]`에 오르지 않은 문장은 걸리지 않으면 더 나은 표현이 떠올라도 둔다. 개조식 줄, 항목 이름, 표 칸은 문장이 아니라서 호응을 따지지 않는다. 있는 문장부호와 기호는 다른 것으로 바꾸지 않는다. 고치는 길이 여럿이고 뜻이 갈리면 두고 끝에 적는다. 사실이 틀려 보이는 곳은 고치지 않고 [확인 필요]로 적는다"),
     ("짜임", "문장은 서지만 읽는 사람이 관계를 다시 맞춰야 하는 곳 세 가지. 기록이 주어: 문서·표·항목·번호를 주어로 세우고 글쓴이가 하는 일(적다·넣다·두다·받다)을 서술어로 씀(“회의록은 마감을 금요일로 적는다”). 끊긴 맞섬: 이웃한 두 문장이 맞서는 사실을 말하는데 잇는 말이 없음. 수 토막: 서술어 없이 수와 항목만 늘어놓은 토막이 앞 문장의 내역임(“참석자는 12명이다. 1팀 5, 2팀 7.”)",
      "기록이 주어면 기록을 자리(‘에는·에서는’)로 돌려 적힌 상태로 쓴다(“회의록에는 마감이 금요일로 적혀 있다”). 프로그램·함수가 제 동작을 하는 문장과 사람·기관이 주어인 문장은 둔다. 끊긴 맞섬은 두 문장만 읽어도 맞섬이 분명할 때 ‘-지만·반면·그러나’ 하나로 잇는다(“안내문에는 5월로 적혀 있지만 일정표에는 6월로 돼 있다”). 원인과 결과, 나열·보충이거나 관계가 둘로 읽히면 두고, 있는 접속어는 바꾸지 않는다. 수 토막은 앞 문장 끝 괄호에 넣는다(“참석자는 12명이다(1팀 5, 2팀 7).”). 수·이름·식별자·꼬리표, 끝맺음 종류, 유보는 그대로 두고 사실을 보태지 않는다. 문장을 합치면 사라진 문장의 수·식별자·낱말이 합친 문장에 다 남아야 한다. 짚은 곳만·깊게의 서술형 문장만 대상이고 개조식 줄, 표 칸, 메모와 교정만 범위는 둔다"),
 )
 KEEP = ("장르 관습이 지키는 것은 꼴이다: 보고·안내·요청·인사의 맺음, 예정·진행·추측·당위 서법, 높낮이와 개조식 끝맺음, 정착된 개념어, 제목이나 항목 키가 붙은 요약 절."
         " 유보와 멀쩡한 복문도 둔다. 관습은 위 다섯 가지를 면해 주지 않는다."
-        " 옮긴 말의 검사를 통과한 구 말고는 뜻과 문법이 맞는 표현을 더 흔한 표현으로 바꾸지 않는다. 한자어와 전문어를 쉬운 말로 풀지 않는다. 짜임의 검사를 통과한 곳 말고는 멀쩡한 문장과 개조식 줄에 조사·끝맺음·접속어·주어를 채워 넣지 않고, 문장을 쪼개지 않는다."
+        " 옮긴 말의 검사를 통과한 구 말고는 뜻과 문법이 맞는 표현을 더 흔한 표현으로 바꾸지 않는다. 한자어와 전문어를 쉬운 말로 풀지 않는다. 짜임의 검사를 통과한 곳과 `[다시 볼 문장]`의 빠진 조사·서술어 말고는 멀쩡한 문장과 개조식 줄에 조사·끝맺음·접속어·주어를 채워 넣지 않고, 문장을 쪼개지 않는다."
         " 굵은 글씨, 줄표, 쌍점, 목록, 표, 문장 머리의 대괄호 꼬리표는 필자가 정한 서식이라 그대로 둔다."
         " 수치에 붙은 근사·범위 표지(약, 정도, 가량, 이상)는 수치의 일부라 그대로 둔다.")
 UNCHANGED = "찾은 곳이 없으면 네 점검에서 가장 걸렸던 두 구절을 계획에 `원문 구절 | 둠 | 그 말을 받치는 것`으로 적고 원문을 돌려준다."
@@ -1145,6 +1146,7 @@ def scan(text: str, *, genre: str = "general", mode: str = "default", voice: dic
     if scope in LOCKED:  # a locked text: only unambiguous slips are worth a line
         candidates = [c for c in candidates if c["label"] == "규범"]
         deferred, watch = [], []
+    review = review_sentences(doc) if scope in REVIEW_SCOPES and mode in ("default", "deep") else {}
     return {
         "genre": label, "mode": mode,
         "scope": {"id": scope, "label": SCOPE_LABEL[scope], "why": why,
@@ -1157,6 +1159,9 @@ def scan(text: str, *, genre: str = "general", mode: str = "default", voice: dic
         "chars": {"with_spaces": with_ws, "without_spaces": without_ws},
         "sentences": len(doc.sents), "paragraphs": len(doc.paras),
         "evidence": "측정됨" if measured else "없음(미측정)", "hint": hint,
+        "review": [{"n": k + 1, "line": line_col(doc.body, doc.sents[k][0])[0], "labels": labels,
+                    "snippet": (s := " ".join(doc.body[slice(*doc.sents[k])].split()))[:40] + ("…" if len(s) > 40 else "")}
+                   for k, labels in review.items()],
         "candidates": candidates, "deferred": deferred, "judgment": judgment,
         "watch": watch, "protect": protect, "ledger": ledger(doc),
         "style": style_stats(doc, features),
@@ -1187,11 +1192,14 @@ def render_scan(result: dict[str, object]) -> str:
         drop = (" 문장을 통째로 지우는 것은 글머리(첫 제목 앞에서 이어지는 예고·중계 문단들)와 마지막 문단의 글 밖의 말·기대·다짐뿐이다."
                 " 대괄호 꼬리표로 시작하는 문단은 주장이라 본문이다. 본문 문장은 겹쳐 보여도 지우지 않고 답변 끝에 적는다."
                 if result["allow_drop"] else " 문장과 문단은 통째로 지우지 않고, 지울 만한 문장은 답변 끝에 적는다.")
-        out.append("[찾을 것] 스크립트는 문장의 결함을 찾지 못한다. 전문을 문장마다 읽고 먼저 틀린 곳의 네 점검(표기, 호응, 태, 가리킴)을 하고,"
+        out.append("[찾을 것] 스크립트는 문장 결함을 일부만 짚는다(`[다시 볼 문장]`). 전문을 문장마다 읽고 먼저 틀린 곳의 네 점검(표기, 호응, 태, 가리킴)을 하고,"
                    " 다음에 짜임과 옮긴 말, 아래 다섯 가지 넘침을 찾아 계획에 `원문 구절 | 종류 | 어떻게`로 적는다."
                    + drop + f" {''.join(s + ', ' for s in spots)}수치가 든 문장은 꼭 본다.")
         out += [f" {f['name']} — {f['what']}. {f['test']}." for f in result["finds"]]
         out += [f"[둘 것] {KEEP}", f"[무수정] {UNCHANGED}"]
+    if result.get("review"):
+        out.append(f"[다시 볼 문장] {len(result['review'])}개 — {REVIEW_RULE}.")
+        out += [f" {r['n']}번 문장({r['line']}행) \"{r['snippet']}\" — {', '.join(r['labels'])}" for r in result["review"]]
     listing = sc["id"] == "diagnose"  # a diagnosis lists everything and acts on nothing
     detailed = result["mode"] in ("deep", "diagnose")
     open_ = [c for c in result["candidates"] if listing or c["act"]]
@@ -1280,7 +1288,8 @@ GATE_CODES: tuple[tuple[str, str, str], ...] = (
     ("sentence_dropped", "위반", "열린 범위에서 문장을 통째로 지움(깊게는 확인). --allow-drop이면 글머리·끝 문단의 비과거 문장과 도구 흔적은 통과, 그 과거 서술과 글머리의 이어지는 문단은 확인, 본문은 위반"),
     ("length_over", "위반", "글자 수 한도 초과"),
     ("change_rate", "확인", "지운 것을 포함한 변경률이 경고선 이상(가볍게 15%, 기본 30%, 깊게 50%), 기본에서 새로 쓴 글자 10% 이상(짜임으로 계획한 문장은 빼고 센다)"),
-    ("ungrounded_edit", "확인", "짚은 곳만에서 후보도 계획도 없는 문장, 넉 자 넘게 늘거나 끝맺음 종류가 바뀐 문장을 고친 비율이 한도 초과(가볍게 10%, 기본 20%). 틀린 곳(두 범위)·짜임(짚은 곳만)으로 계획한 서술형 문장은 넉 자 한도 없음"),
+    ("ungrounded_edit", "확인", "짚은 곳만에서 후보도 계획도 없는 문장, 넉 자 넘게 늘거나 끝맺음 종류가 바뀐 문장을 고친 비율이 한도 초과(가볍게 10%, 기본 20%). 틀린 곳(두 범위)·짜임(짚은 곳만)으로 계획한 서술형 문장과 [다시 볼 문장]은 넉 자 한도 없음"),
+    ("flag_unplanned", "확인", "짚은 곳만·문단 다듬기·교정만(기본·깊게)에서 [다시 볼 문장]에 오른 문장이 그대로인데 계획에 그 구절이 없음"),
     ("no_judgment", "확인", "짚은 곳만·기본 모드에서 바뀐 곳도 찾아본 기록(서로 다른 문장의 두 구절)도 없음"),
     ("sentence_added", "확인", "가볍게·기본 모드에서 문장 수가 늘어남(나누기와 덧붙이기는 깊게에서만)"),
     ("sentence_merged", "확인", "짚은 곳만(가볍게 제외)에서 이웃 문장에 합쳐진 문장이 셋 이상이면서 문장 수의 5분의 1 초과(깊게는 제외). 합친 문장은 수·영문·꼬리표·서법과 낱말 머리 4분의 3이 남아야 하고, 아니면 sentence_dropped"),
@@ -1322,7 +1331,7 @@ AXIS |= {code: 1 for code in (
     "register_shift", "protect_lost", "hayeot_up", "hayeot_down", "spelling", "heading_changed", "format_stripped",
     "voice_drift", "comma_only_edit", "style_shift", "filled", "memo_respelled")}
 AXIS |= {code: 2 for code in (
-    "over_revised", "scope_exceeded", "change_rate", "ungrounded_edit", "no_judgment", "sentence_added", "choppy",
+    "over_revised", "scope_exceeded", "change_rate", "ungrounded_edit", "no_judgment", "flag_unplanned", "sentence_added", "choppy",
     "injected", "keep_one_wiped", "sentence_merged")}
 
 
@@ -1575,10 +1584,10 @@ def _phrase_swap(src: str, out: str) -> bool:
 REPAIR_GROWTH = 4  # characters (spaces aside) a sentence mended in place may grow by
 
 
-def _repair_kept(src: str, out: str) -> bool:
+def _repair_kept(src: str, out: str, ending: bool = True) -> bool:
     """True when a sentence was mended without becoming another one: the same kind of ending, the same numbers
     and Latin tokens, still mostly the source (bigram Dice 0.5). Any length: a planned agreement fix may grow."""
-    return (_ending_kind(src) == _ending_kind(out) and number_values(src) == number_values(out)
+    return ((not ending or _ending_kind(src) == _ending_kind(out)) and number_values(src) == number_values(out)
             and LATIN.findall(src) == LATIN.findall(out) and similarity(src, out) >= 0.5)
 
 
@@ -1670,9 +1679,32 @@ def _past(sentence: str) -> bool:
 BRACKET_TAG = re.compile(r"\[[^\[\]\n]+\](?!\()")
 MERGE_KEPT = 3 / 4  # ponytail: share of a folded sentence's word heads that must survive; tune on human edits
 CONTRAST = re.compile(r"지만|반면|그러나")  # the only joins a 짜임 merge may add: 하지만, 그렇지만, -였지만, 반면에 …
-# a record doing the writer's act: the sentence closes on 적다·넣다·두다·받다
-AGENT_ACT = re.compile(r"(?:(?:적|넣)(?:는다|었다|습니다|었습니다|어요|었어요)|(?:둔다|두었다|뒀다|둡니다|두었습니다|둬요|뒀어요)"
-                       r"|받(?:는다|았다|습니다|았습니다|아요|았어요))[.?!…\"”’)\]]*\s*$")
+# Acts only a person does to a record, each as (stem, 한다체, past stem, 합쇼체, -어 form).
+_ACTS = (("적", "적는다", "적었", "적습니다", "적어"), ("쓰", "쓴다", "썼", "씁니다", "써"), ("넣", "넣는다", "넣었", "넣습니다", "넣어"),
+         ("빼", "뺀다", "뺐", "뺍니다", "빼"), ("두", "둔다", "두었|뒀", "둡니다", "두어|둬"), ("바꾸", "바꾼다", "바꾸었|바꿨", "바꿉니다", "바꾸어|바꿔"),
+         ("정하", "정한다", "정했|정하였", "정합니다", "정해"), ("받", "받는다", "받았", "받습니다", "받아"), ("닫", "닫는다", "닫았", "닫습니다", "닫아"),
+         ("옮기", "옮긴다", "옮겼", "옮깁니다", "옮겨"), ("고치", "고친다", "고쳤", "고칩니다", "고쳐"), ("주", "준다", "주었|줬", "줍니다", "주어|줘"),
+         ("돌리", "돌린다", "돌렸", "돌립니다", "돌려"), ("붙이", "붙인다", "붙였", "붙입니다", "붙여"))
+
+
+# a syllable closing a verb's -어 form (미뤄, 알려, 모아): open, on ㅏ ㅐ ㅓ ㅕ ㅘ ㅙ ㅝ
+A_FORM = "".join(chr(0xAC00 + (lead * 21 + vowel) * 28) for lead in range(19) for vowel in (0, 1, 4, 6, 9, 10, 14))
+
+
+def _act_rx(stems: str) -> re.Pattern[str]:
+    """A sentence closing on one of these acts: finite (적었다, 적어요), negated (적지 않는다) or carried by 주다·두다
+    (적어 둔다). After another verb's -어 form 주다·두다 only help it (알려 준다, 미뤄 둔다), so they do not count there."""
+    rows = [r for r in _ACTS if r[0] in stems.split()]
+    def finite(rs: list) -> str:
+        return "|".join(f"{p}|{h}|(?:{past})(?:다|습니다|어요)|(?:{link})요" for _, p, past, h, link in rs) or "(?!)"
+    aux = finite([r for r in rows if r[0] in ("주", "두")])
+    return re.compile(rf"(?<![가-힣])(?:(?:{'|'.join(r[4] for r in rows)})\s+(?:{aux})|(?<![{A_FORM}] )(?:{aux})"
+                      rf"|(?:{finite([r for r in rows if r[0] not in ('주', '두')])})"
+                      rf"|(?:{'|'.join(r[0] for r in rows)})지\s+않(?:는다|았다|습니다|았습니다|아요|았어요))[.?!…\"”’)\]]*\s*$")
+
+
+AGENT_ACT = _act_rx("적 넣 두 받")  # what a record states once its state is described (적혀 있다): the 짜임 allowance
+HUMAN_ACT = _act_rx(" ".join(r[0] for r in _ACTS))
 
 
 def _contrast_or_bracket(host_src: str, gone: str, host_out: str) -> bool:
@@ -1742,6 +1774,116 @@ def lead_paragraphs(doc: Doc) -> list[int]:
     return lead
 
 
+# ============================================================================ sentences to look at again
+# Six sentence defects the form alone points at, listed by the scan as [다시 볼 문장] for the reviser to fix or keep
+# with a reason. Each reads word groups against closed lists, not a parse: it misses what the lists leave out.
+# ponytail: closed word lists stand in for a morphological analyzer; swap one in if recall matters more than size.
+REVIEW_SCOPES = ("located", "paragraph", "proof")
+REVIEW_RULE = ("형태로 짚은 결함 후보다. 읽는 사람이 성분을 다시 맞춰 읽어야 하면 고치고, 두면 계획에 `원문 구절 | 둠 | 이유`를 적는다."
+               " 조사가 빠졌거나 서술어 없이 나열한 문장은 빠진 조사나 ‘있다·이다’를 채워도 된다(사실은 보태지 않는다)")
+R_AGENT, R_PARTICLE, R_TAG, R_LIST, R_PROCESS, R_QUOTES = (
+    "문서·번호가 사람처럼 행동함", "조사가 빠짐", "꼬리표를 서술어로 씀", "서술어 없이 나열함", "작성 과정을 말함", "인용 부호를 섞어 씀")
+RECORD_NOUNS = frozenset("문서 기록 표 목록 개요 규칙 결정 회의록 보고서 명세서 안내문 일정표 계획서 초안 지침 로드맵 공지 요약 메모 노트"
+                         " 파일 양식 템플릿 체크리스트 설명서 매뉴얼 가이드 항목 목차 부록 본문".split())
+ORDINAL = re.compile(r"\d+(?:차|번|호|안)")
+# What may stand bare before 있다·없다·같다·다르다: bound nouns, adverbs, numerals and counters, and nouns written
+# apart from those predicates as one word (상관없다). A word ending like a particle or a verb form is not bare either.
+BOUND_NOUNS = frozenset("수 리 줄 것 거 게 건 걸 데 바 적 뿐 셈 턱 지 듯 터 나위 따름 때문 만큼".split())
+NOT_BARE = frozenset("잘 다 더 또 좀 꼭 늘 곧 막 안 못 덜 꽤 딱 영 참 아주 매우 너무 정말 진짜 엄청 완전 조금 약간 살짝 다소 훨씬 전혀 별로"
+                     " 거의 서로 함께 아직 이미 항상 언제나 따로 여기 거기 저기 어디 언제 그냥 원래 계속 다시 오래 멀리 혹시 반드시 자주 가끔"
+                     " 결국 모두 전부 바로 똑 마치 아마 하나 둘 셋 넷 몇 여럿 개 명 가지 번 군데 곳 권 대 장 쪽 마리 회 종"
+                     " 상관 관계 틀림 쓸데 재미 맛 멋 소용 어이 끊임 거침 빈틈 손색 다름 문제".split())
+NOT_BARE_TAIL = "은는이가을를에의도로와과만서께랑나든야고어아여워해려져쳐켜겨혀게지며면니다요라자러히록듯돼써떠깨놔봐줘둬펴차"
+EXIST_PRED = re.compile(r"(?:있|없)(?:다|습니다|어요|었다|었습니다|었어요|고|으며|지만|어서|어|으면|는데|으나|으니|겠다|겠습니다|네요|죠)"
+                        r"|같(?:다|습니다|아요|았다|았습니다|았어요|고|으며|지만|아서|아|으면|은데|으나|네요|죠)"
+                        r"|다르(?:다|고|며|지만|면|네요|죠)|다릅니다|달라(?:요|서)?|달랐(?:다|습니다|어요)|다른데")
+TAG_PREDICATE = re.compile(r"(?!\[\d+\])" + BRACKET_TAG.pattern + "(?:이다|입니다|이고|이며|이었|였|이에요|예요)")  # [1] is a citation
+ORDER_TALK = re.compile(r"(?:(?:결론|요점|핵심|본론|답)(?:부터|[을를은만] 먼저)|먼저 (?:결론|요점|핵심)[을를만]?)\s*(?:말|얘기|이야기|정리|적|쓰)")
+WORK_LOG = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?(?:검사|게이트)\s*[:：]\s*(?:통과|수동)|바뀐\s?비율\s*[:：]?\s*\d", re.MULTILINE)
+CORNER_QUOTE = re.compile(r"「([^」\n]+)」")
+DOUBLE_QUOTE = re.compile(r"“[^”\n]+”|\"[^\"\n]*[가-힣][^\"\n]*\"")
+COPULA_END = re.compile(r"(?:이다|입니다|이에요|예요)$")
+_EDGE = ".,!?…\"'“”‘’()[]{}<>「」『』*_~:;"
+
+
+def _words(sentence: str) -> list[str]:
+    return [w.strip(_EDGE) for w in sentence.split() if w.strip(_EDGE)]
+
+
+COUNTED = re.compile(r"[A-Za-z0-9.%@+-]*[0-9][A-Za-z0-9.%+-]*[가-힣]{0,2}|[A-Za-z][A-Za-z0-9.%+-]*")  # 2개, 9층, 8.8GB, BM25
+COUNT_WORDS = frozenset("한 두 세 네 하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 몇 여럿 개 명 가지 번 군데 곳 권 대 장 쪽 마리 회 종 벌 층 단계 건 줄 쌍".split())
+LIST_TAIL = "은는이가을를에로만께고며면지게요니히다"  # in a list a noun may end like 도·서·과 (속도, 보고서, 성과)
+
+
+def _bare(word: str, tails: str = NOT_BARE_TAIL) -> bool:
+    """A Hangul noun standing without a particle, as far as its last syllable and the lists can tell."""
+    return (bool(re.fullmatch(r"[가-힣]{1,8}", word)) and word not in BOUND_NOUNS | NOT_BARE
+            and (word[-1] not in tails or word in NOUNS_ENDING_IN_YO) and not word.endswith("에서"))
+
+
+def _record_agent(sentence: str) -> bool:
+    """The first subject or topic near the head is a record or an identifier, and the sentence closes on a person's act."""
+    stem = next((w[:-1] for w in _words(sentence)[:3] if len(w) >= 2 and w[-1] in "은는이가도"), "")
+    record = (stem in RECORD_NOUNS or any(len(n) > 1 and stem.endswith(n) for n in RECORD_NOUNS)
+              or bool(IDENT_TOKEN.fullmatch(stem) or ORDINAL.fullmatch(stem) or re.fullmatch(r"[A-Z]{5,}", stem)))
+    return record and bool(HUMAN_ACT.search(sentence))
+
+
+def _particle_dropped(sentence: str) -> bool:
+    """A bare noun right before 있다·없다·같다·다르다 closing a clause ('시간 없다'), nothing between them."""
+    raw = sentence.split()
+    return any(re.fullmatch(r"[가-힣]+", a) and _bare(a) and EXIST_PRED.fullmatch(b.rstrip(_EDGE)) for a, b in zip(raw, raw[1:]))
+
+
+def _bare_list(sentence: str) -> bool:
+    """Four or more short comma parts, every word bare, closing on a noun or a noun with 이다 ('A, B, C, D다').
+    A part with a particle or a verb in it makes a sentence: '사과, 배, 귤, 감을 샀다' is not this."""
+    if ":" in sentence or "：" in sentence:
+        return False  # a label and its values
+    plain = re.sub(r"\([^()\n]*\)", "", sentence)  # a bracketed note rides on its item: '환경 3개(D-12)'
+    parts = [_words(p) for p in re.split(r"(?<!\d)[,，、]|[,，、](?!\d{3})", plain.strip().rstrip(".!?…"))]  # 1,200 is one number
+    if len(parts) < 4 or any(not p or len(p) > 3 for p in parts):
+        return False
+    *body, last = [w for p in parts for w in p]
+    if not all(_bare(w, LIST_TAIL) or COUNTED.fullmatch(w) or w in COUNT_WORDS for w in body):
+        return False
+    stem = COPULA_END.sub("", last)
+    if stem != last:
+        return bool(stem)
+    if last.endswith("다") and len(last) >= 3 and not _batchim(last[-2]) and last[-2] not in "하되":
+        return True  # a vowel-final noun with the copula's 다 ('네트워크다'); a verb is two syllables or carries ㅆ
+    return _bare(last, LIST_TAIL) or bool(COUNTED.fullmatch(last))
+
+
+def _quote_spans(text: str) -> list[int]:
+    """Ends of 「」 used as quotation marks in a text that also quotes with double quotes. A 「」 holding a title
+    (a law, an article) neither closes on a sentence ending nor is followed by a quoting verb, so it is left out."""
+    if not DOUBLE_QUOTE.search(text):
+        return []
+    return [m.end() - 1 for m in CORNER_QUOTE.finditer(text)
+            if re.search(r"[.?!…다요까죠]$", m.group(1).strip()) or re.match(r"\s*(?:이?라고|고\s|하고|하며)", text[m.end():m.end() + 6])]
+
+
+def review_sentences(doc: Doc) -> dict[int, list[str]]:
+    """Sentence index -> the plain names of the defects found in it (a heading or a table row is not a sentence;
+    bullet lines are left to the record and tag checks)."""
+    found: dict[int, list[str]] = {}
+    for m in WORK_LOG.finditer(doc.body):
+        found.setdefault(doc.sent_index(m.start()), []).append(R_PROCESS)
+    for pos in _quote_spans(prose(doc.raw)):  # the closing mark: an attributed quote is blanked in the body
+        found.setdefault(doc.sent_index(pos), []).append(R_QUOTES)
+    for k, (a, b) in enumerate(doc.sents):
+        line = doc.body[doc.body.rfind("\n", 0, a) + 1: b]
+        if HEADING.match(line) or TABLE_ROW.match(line):
+            continue
+        s, listed = doc.body[a:b], bool(LIST_LINE.match(line))
+        for label, hit in ((R_AGENT, _record_agent(s)), (R_TAG, TAG_PREDICATE.search(s)), (R_PROCESS, ORDER_TALK.search(s)),
+                           (R_PARTICLE, not listed and _particle_dropped(s)), (R_LIST, not listed and _bare_list(s))):
+            if hit and label not in found.get(k, []):
+                found.setdefault(k, []).append(label)
+    return dict(sorted(found.items()))
+
+
 def gate(before: str, after: str, *, mode: str = "default", genre: str = "general", keep: tuple[str, ...] = (),
          limit: int | None = None, no_spaces: bool = False, allow_register: bool = False, allow_drop: bool = False,
          voice: dict | None = None, scope: str | None = None, plan: str | None = None) -> dict[str, object]:
@@ -1788,9 +1930,13 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
     fused = {x for i, k in merged.items() if (i in shaped or k in shaped) and _contrast_or_bracket(src_s[k], src_s[i], out_s[partner[k]])
              for x in (i, k)}  # a planned merge: both halves
     shaped = {i for i in shaped if i not in merged and i not in merged.values()} | fused
-    repaired = {i for i in planned_as("틀린") if register_of(src_s[i])} | shaped
-    # where a record's state may now be described: a 짜임 sentence that had a record doing the writer's act
-    shaped_out = {partner[i] for i in shaped if i in partner and AGENT_ACT.search(src_s[i])}
+    # sentences the scan listed under [다시 볼 문장]: grounded, and mended by the repair rule rather than the four-character cap.
+    # Filling a predicate into a bare list may turn a noun ending into a sentence ending.
+    review = review_sentences(src) if scope_id in REVIEW_SCOPES and mode in ("default", "deep") else {}
+    predicated = {i for i, labels in review.items() if R_LIST in labels}
+    repaired = {i for i in planned_as("틀린") if register_of(src_s[i])} | shaped | set(review)
+    # where a record's state may now be described: a 짜임 or listed sentence that had a record doing the writer's act
+    shaped_out = {partner[i] for i in shaped | set(review) if i in partner and AGENT_ACT.search(src_s[i])}
     # volume: the stop-line is on everything newly written; the 10% question leaves out planned 짜임 sentences
     rate, written = change_rate(before, after), written_rate(before, after)
     warn_rate, stop_rate = RATE[mode]
@@ -1837,7 +1983,7 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
     elif not allow_register:  # the source's own choice of closing holds sentence by sentence, mixed layers included
         # screen copy speaks with one voice: bringing a line to the screen's own majority register is not a shift
         home = next(iter(dict(register_counts(before).most_common(1))), None) if genre == "ui" else None
-        moves = Counter((a, b) for i, j, sim in pairs if sim < 1.0
+        moves = Counter((a, b) for i, j, sim in pairs if sim < 1.0 and i not in predicated
                         and (a := _ending_kind(src_s[i])) and (b := _ending_kind(out_s[j])) and a != b and b != home)
         if moves:  # three sentences or more turned to another kind of ending is a restyled text, not a slip
             listed = ", ".join(f"{a}→{b} {n}곳" for (a, b), n in moves.most_common())
@@ -1919,6 +2065,16 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
     def tidy(text: str) -> str:
         return re.sub(r"[ \t]+(?=\n|$)", "", text).strip()
 
+    def mended(i: int) -> bool:  # a repair that stayed the same sentence (a listed bare list may gain its predicate)
+        return i in partner and _repair_kept(src_s[i], out_s[partner[i]], ending=i not in predicated)
+
+    planned_phrases = [_squash(phrase) for phrase, _ in plan_lines(plan or "")]
+    idle = [i for i in review if i in partner and _squash(src_s[i]) == _squash(out_s[partner[i]])
+            and not any(p in _squash(src_s[i]) for p in planned_phrases)]
+    if idle:
+        warn.append(Finding("flag_unplanned", "[다시 볼 문장]에 오른 문장을 그대로 두고 계획에도 적지 않음("
+                            + ", ".join(f"{i + 1}번 {line_col(src.body, src.sents[i][0])[0]}행" for i in idle[:8])
+                            + ") — 고치거나, 두면 계획에 `원문 구절 | 둠 | 이유`를 적는다"))
     if commas:
         warn.append(Finding("comma_only_edit", f"문장부호만 바뀐 문장 {len(commas)}개(원문 {rows(commas)}행) — 원문의 문장부호는 그대로 둔다"))
     # whole sentences dropped from a draft: only the edges' words about the work (not done work) go unasked,
@@ -1987,9 +2143,8 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
                 warn.append(Finding("memo_respelled", "원문에 두 번 이상 나온 꼴이 모두 사라짐: " + ", ".join(gone[:6])
                                     + " — 같은 꼴을 되풀이했으면 필자의 표기다. 되돌리고 끝에 제안으로 적는다"))
         elif scope_id == "proof":
-            mended = {i for i in changed if i in partner and (_repair_sized(src_s[i], out_s[partner[i]])
-                                                              or (i in repaired and _repair_kept(src_s[i], out_s[partner[i]])))}
-            loose = [i for i in changed if i not in located and i not in small and i not in swaps and i not in mended]
+            fixed_in_place = {i for i in changed if i in partner and (_repair_sized(src_s[i], out_s[partner[i]]) or (i in repaired and mended(i)))}
+            loose = [i for i in changed if i not in located and i not in small and i not in swaps and i not in fixed_in_place]
             parts = []
             if loose:
                 parts.append(f"낱말·구조를 바꾼 문장 {len(loose)}개(원문 {rows(loose)}행)")
@@ -2005,14 +2160,14 @@ def gate(before: str, after: str, *, mode: str = "default", genre: str = "genera
             if mode == "default" and tidy(before) == tidy(after) and not plan_looked(plan, src_s):
                 warn.append(Finding("no_judgment", "짚은 곳만 범위인데 바뀐 곳도 찾아본 기록도 없다 — 넘침이 없었다면 네 점검에서 가장 걸렸던 두 구절을 서로 다른 문장에서 골라"
                                                    " 계획에 `원문 구절 | 둠 | 그 말을 받치는 것`으로 적고 다시 돌린다. 억지로 고치라는 뜻이 아니다"))
-            near = {k for s in located for k in (s - 1, s, s + 1)}
+            near = {k for s in located for k in (s - 1, s, s + 1)} | set(review)
             # a planned 옮긴 말 that brought in a new word is not that kind of edit
             moved = {i for phrase, reason in plan_lines(plan or "") if "옮긴" in reason
                      for i, s in enumerate(src_s) if _squash(phrase) in _squash(s) and i in partner and _new_heads(s, out_s[partner[i]])}
             # a plan grounds a mend, never a rewrite: grown past the repair size or a changed kind of ending
             grown = {i for i in changed if i in partner and (len(_squash(out_s[partner[i]])) - len(_squash(src_s[i])) > REPAIR_GROWTH
                                                              or _ending_kind(src_s[i]) != _ending_kind(out_s[partner[i]]))
-                     and not (i in repaired and _repair_kept(src_s[i], out_s[partner[i]]))}
+                     and not (i in repaired and mended(i))}
             grown -= fused
             planned |= fused
             loose = [i for i in changed if i in moved or i in grown or (i not in near and i not in planned and i not in small and i not in swaps)]
